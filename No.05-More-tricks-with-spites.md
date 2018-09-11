@@ -54,5 +54,5 @@ m_ship->Draw(m_spriteBatch.get(), m_shipPos);
 m_spriteBatch->End();
 ```
 
-Build & Runします。
+Build & Runします。  
 ![Build01](images\No03_Build01.png)
