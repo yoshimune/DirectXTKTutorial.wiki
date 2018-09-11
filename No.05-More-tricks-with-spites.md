@@ -56,3 +56,55 @@ m_spriteBatch->End();
 
 Build & Runします。  
 ![Build01](images/No03_Build01.png)
+
+
+# Creating a scrolling background
+販売されているサイドスクロールゲームでは、背景が動いてまるで飛行機が飛んでいるように見せています。
+
+[ScrollingBackground.h](https://github.com/Microsoft/DirectXTK/wiki/ScrollingBackground.h)をプロジェクトに追加してください。**既存の項目の追加** をお忘れなく。  
+次に[starfield.png](https://github.com/Microsoft/DirectXTK/wiki/images/starfield.png)をプロジェクトに追加してください。  
+
+**Game.h** の先頭に以下を追加してください
+```
+#include "ScrollingBackground.h"
+```
+
+`Game`クラスのprivateスコープ内に以下の変数を追加してください
+```
+std::unique_ptr<ScrollingBackground>m_stars;
+Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_backgroundTex;
+```
+
+**Game.cpp** 内、`CreateDevice`のTODOに以下を追加してください
+```
+DX::ThrowIfFailed(CreateWICTextureFromFile(m_d3dDevice.Get(), L"starfield.png", nullptr, m_backgroundTex.ReleaseAndGetAddressOf()));
+m_stars = std::make_unique<ScrollingBackground>();
+m_stars->Load(m_backgroundTex.Get());
+```
+
+**Game.cpp** 内、`CreateResources`のTODOに以下を追加してください
+```
+m_stars->SetWindow(backBufferWidth, backBufferHeight);
+```
+
+**Game.cpp** 内の `OnDeviceLost`TODOに以下を追加する。
+```
+m_stars.reset();
+m_backgroundTex.Reset();
+```
+
+**Game.cpp** 内の`Render`のTODOを以下のように修正します
+```
+m_spriteBatch->Begin();
+// 追加
+m_stars->Draw(m_spriteBatch.get());
+m_ship->Draw(m_spriteBatch.get(), m_shipPos);
+m_spriteBatch->End();
+```
+
+**Game.cpp** 内の `Update`TODOに以下を追加する。
+```
+m_stars->Update(elapsedTime * 500);
+```
+
+Build & Runします。
