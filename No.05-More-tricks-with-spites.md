@@ -7,11 +7,11 @@ this page refers to [DirectXTK/More tricks with sprites](https://github.com/Micr
 # Animating sprites
 スプライト位置を動かすことに加えて、スプライト自体を「パラパラ漫画」のようなアニメーションをさせることができます。
 
-最初に[AnimatedTexture.h](https://github.com/Microsoft/DirectXTK/wiki/AnimatedTexture.h)をプロジェクトに追加してください。[AnimatedTexture](https://github.com/Microsoft/DirectXTK/wiki/AnimatedTexture)により詳しい情報があります。**プロジェクト/既存の項目の追加**で"AnimatedTexture.h"を追加してください。
+最初に[AnimatedTexture.h](https://github.com/Microsoft/DirectXTK/wiki/AnimatedTexture.h)をプロジェクトに追加してください。[AnimatedTexture](https://github.com/Microsoft/DirectXTK/wiki/AnimatedTexture)により詳しい情報があります。**プロジェクト/既存の項目の追加** で"AnimatedTexture.h"を追加してください。
 
-次に[shipanimated.png](https://raw.githubusercontent.com/wiki/Microsoft/DirectXTK/images/shipanimated.png)をプロジェクトに追加してください。**プロジェクト/既存の項目の追加**で"shipanimated.png"を追加してください。
+次に[shipanimated.png](https://raw.githubusercontent.com/wiki/Microsoft/DirectXTK/images/shipanimated.png)をプロジェクトに追加してください。**プロジェクト/既存の項目の追加** で"shipanimated.png"を追加してください。
 
-**Game.h**の先頭に以下を追加してください
+**Game.h** の先頭に以下を追加してください
 ```
 #include "AnimatedTexture.h"
 ```
@@ -24,7 +24,7 @@ Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_texture;
 DirectX::SimpleMath::Vector2 m_shipPos;
 ```
 
-次に**Game.cpp**の`CreateDevice`のTODOに以下を追加してください
+次に **Game.cpp** の`CreateDevice`のTODOに以下を追加してください
 ```
 m_spriteBatch = std::make_unique<SpriteBatch>(m_d3dContext.Get());
 
@@ -34,20 +34,20 @@ m_ship = std::make_unique<AnimatedTexture>();
 m_ship->Load(m_texture.Get(), 4, 20);
 ```
 
-**Game.cpp**内の`CreateResources`に以下を追加します
+**Game.cpp** 内の`CreateResources`に以下を追加します
 ```
 m_shipPos.x = float(backBufferWidth / 2);
 m_shipPos.y = float((backBufferHeight / 2) + (backBufferHeight / 4));
 ```
 
-**Game.cpp**内の`OnDeviceLost`のTODOに以下を追加します。
+**Game.cpp** 内の`OnDeviceLost`のTODOに以下を追加します。
 ```
 m_ship.reset();
 m_spriteBatch.reset();
 m_texture.Reset();
 ```
 
-**Game.cpp**内の`Render`のTODOに以下を追加します。
+**Game.cpp** 内の`Render`のTODOに以下を追加します。
 ```
 m_spriteBatch->Begin();
 m_ship->Draw(m_spriteBatch.get(), m_shipPos);
@@ -55,3 +55,4 @@ m_spriteBatch->End();
 ```
 
 Build & Runします。
+![Build01](images\No03_Build01.png)
