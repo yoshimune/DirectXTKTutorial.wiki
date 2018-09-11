@@ -1,5 +1,8 @@
 this page refers to [DirectXTK/More tricks with sprites](https://github.com/Microsoft/DirectXTK/wiki/More-tricks-with-sprites)
 
+[[Next:No.06 Drawing text|No.06 Drawing text]]  
+[[Prev:No.04 Sprites and textures|No.04 Sprites and textures]]  
+
 # Setup
 
 最初に[The basic game loop](https://github.com/Microsoft/DirectXTK/wiki/The-basic-game-loop)と[Adding the DirectX Tool Kit](https://github.com/Microsoft/DirectXTK/wiki/Adding-the-DirectX-Tool-Kit)を参考にプロジェクトを作成してください。
@@ -109,3 +112,26 @@ m_stars->Update(elapsedTime * 500);
 
 Build & Runします。  
 ![Build01](images/No.5_build02.png)
+
+
+# More to explore
+これらのレッスンではSpriteBatchの表示を通して、多くの重要なテクニックを学ぶことができました。  
+以下、より多くの情報が得られると思われる事項です。
+
+* SpriteBatchはSpriteを異なるナンバーのモードを使ってソートすることができます。今回はデフォルトのソートモードである`SpriteSortMode_Defferd`を`Begin`で使用していました。もし多くの異なるテクスチャを描画するならば、`SpriteSortMode_Tecture`を使用すると良いでしょう。もし"layerDepth"のパラメータをソートに使用しているのならば、`SpriteSortMode_BackToFront`、または`SpriteSortMode_FrontToBack`を使用してください。これら全てのモードは、`End`が呼ばれるか内部vertex bufferが超過するまで実際には描画されません。もし`SpriteSortMode_Immediate`を使用した場合は、スプライトは`Draw`が呼ばれてすぐに描画されます。
+* SpriteBatchはテクスチャをランタイム中に反転させることができます。`SpriteEffects_FlipHorizontally`,`SpriteEffects_FlipVertically`または`SpriteEffect_FlipBoth`を使用してください。デフォルトのeefectsの`Draw`パラメータは`SpriteEffects_None`になっています。
+* 多くの異なるSpriteを描画する際に、何百ものテクスチャファイルをロードすることは、非効率であり潜在的なビデオメモリ浪費のとなります。解決方法としては、Spriteのイメージを一つ（または少数の）テクスチャにパックし、`Draw`でsourceRectangleを利用してイメージの一部をレンダリングすることです。このテクニックでさらに重要な情報は[SpriteSheet](https://github.com/Microsoft/DirectXTK/wiki/SpriteSheet)を参照してください。
+* SpriteBatchクラスは、デバイスの回転情報を取り扱う"rotation mode"設定を持っています。**SetRotation** を`DXGI_MODE_ROTATION`設定とともに呼び出すと、最終的な表示が90度、180度、270度回転して表示されます。デフォルトの設定は`DXGI_MODE_ROTATION_IDENTITY`です
+* `Begin`とともに"setCustomShaders"パラメーターを使うと、シェーダー設定をオーバーライドすることができ、別に実装されている"クロマキー合成"や"ノーマルマップ"のようなDirect3D stateをSpriteBatchとともに使用できます。
+* `Begin`の"TransformationMatrix"パラメーターはSpriteレンダリングのためのカスタム変換を提供します。これはビューポートベースの最終的な表示と組み合わされます。しかし、もし`SetRotation(DXGI_MODE_ROTATION_UNSPECIFIED)`を使用している場合は、無効になります。デフォルト値は"identity matrix"となっています。
+* [texture addressing](https://docs.microsoft.com/en-us/windows/desktop/api/d3d11/ne-d3d11-d3d11_texture_address_mode)を利用した特別なエフェクトのために[custom sampler states](https://github.com/Microsoft/DirectXTK/wiki/SpriteBatch#custom-render-states)を使用することができます
+
+
+# Further reading
+DirectX Tool Kit docs - [SpriteBatch](https://github.com/Microsoft/DirectXTK/wiki/SpriteBatch)
+
+# Next lesson
+[Drawing text](https://github.com/Microsoft/DirectXTK/wiki/Drawing-text)
+
+[[Next:No.06 Drawing text|No.06 Drawing text]]  
+[[Prev:No.04 Sprites and textures|No.04 Sprites and textures]]
