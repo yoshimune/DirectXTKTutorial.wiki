@@ -107,4 +107,5 @@ m_spriteBatch->End();
 m_stars->Update(elapsedTime * 500);
 ```
 
-Build & Runします。
+Build & Runします。  
+![Build01](images/No.5_build02.png)
