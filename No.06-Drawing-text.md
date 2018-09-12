@@ -125,6 +125,57 @@ m_font->DrawString(m_spriteBatch.get(), output.c_str(), m_fontPos, Colors::White
 m_spriteBatch->End();
 ```
 
+Build & Runするとテキストが中央に表示されているのが確認できます。
+
+# Drop-shadow effect
+**Game.cpp** 内の`Render`を以下のように修正します
+
+```
+m_spriteBatch->Begin();
+
+const wchar_t* output = L"Hello World";
+Vector2 origin = m_font->MeasureString(output) / 2.f;
+
+m_font->DrawString(m_spriteBatch.get(), output, m_fontPos + Vector2(1.f, 1.f), Colors::Black, 0.f, origin);
+m_font->DrawString(m_spriteBatch.get(), output, m_fontPos + Vector2(-1.f, 1.f), Colors::Black, 0.f, origin);
+
+m_font->DrawString(m_spriteBatch.get(), output, m_fontPos, Colors::White, 0.f, origin);
+
+m_spriteBatch->End();
+```
+
+Build & Runするとテキストにエフェクトがついているのが確認できます。
+
+
+# Outline effect
+**Game.cpp** 内の`Render`を以下のように修正します
+
+```
+m_spriteBatch->Begin();
+
+const wchar_t* output = L"Hello World";
+
+Vector2 origin = m_font->MeasureString(output) / 2.f;
+
+m_font->DrawString(m_spriteBatch.get(), output, m_fontPos + Vector2(1.f, 1.f), Colors::Black, 0.f, origin);
+m_font->DrawString(m_spriteBatch.get(), output, m_fontPos + Vector2(1.f, -1.f), Colors::Black, 0.f, origin);
+m_font->DrawString(m_spriteBatch.get(), output, m_fontPos + Vector2(-1.f, 1.f), Colors::Black, 0.f, origin);
+m_font->DrawString(m_spriteBatch.get(), output, m_fontPos + Vector2(-1.f, -1.f), Colors::Black, 0.f, origin);
+
+m_font->DrawString(m_spriteBatch.get(), output, m_fontPos, Colors::White, 0.f, origin);
+
+m_spriteBatch->End();
+```
+
+# More to explore
+* もし文字をクラシックコンソールアプリケーションのようにレンダリングしたい場合は[TextConsole](https://github.com/Microsoft/DirectXTK/wiki/TextConsole)を参照してください
+* もしXboxコントローラーボタンアートワークをスタンダードのテキストで構成する場合は[ControllerFont](https://github.com/Microsoft/DirectXTK/wiki/ControllerFont)を参照してください
+
+# Further reading
+DirectX Tool Kit docs [SpriteBatch](https://github.com/Microsoft/DirectXTK/wiki/SpriteBatch), [SpriteFont](https://github.com/Microsoft/DirectXTK/wiki/SpriteFont), [MakeSpriteFont](https://github.com/Microsoft/DirectXTK/wiki/MakeSpriteFont)
+
+# Next Lesson
+[Simple rendering](https://github.com/Microsoft/DirectXTK/wiki/Simple-rendering)
 
 [[Next:No.07 Simple rendering|No.07 Simple rendering]]  
 [[Prev:No.05 More tricks with spites|No.05 More tricks with spites]]  
