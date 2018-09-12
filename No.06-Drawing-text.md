@@ -100,7 +100,8 @@ Vector2 origin = m_font->MeasureString(output.c_str()) / 2.f;
 m_font->DrawString(m_spriteBatch.get(), output.c_str(), m_fontPos, Colors::White, 0.f, origin);
 m_spriteBatch->End();
 ```
-Build & Run すると、画面中央に文字列が表示されているのがわかります。
+Build & Run すると、画面中央に文字列が表示されているのがわかります。  
+![Build01](images/No06_build01.png)
 
 
 # Using ASCII text
@@ -125,7 +126,8 @@ m_font->DrawString(m_spriteBatch.get(), output.c_str(), m_fontPos, Colors::White
 m_spriteBatch->End();
 ```
 
-Build & Runするとテキストが中央に表示されているのが確認できます。
+Build & Runするとテキストが中央に表示されているのが確認できます。  
+![Build01](images/No06_build02.png)
 
 # Drop-shadow effect
 **Game.cpp** 内の`Render`を以下のように修正します
@@ -144,7 +146,8 @@ m_font->DrawString(m_spriteBatch.get(), output, m_fontPos, Colors::White, 0.f, o
 m_spriteBatch->End();
 ```
 
-Build & Runするとテキストにエフェクトがついているのが確認できます。
+Build & Runするとテキストにエフェクトがついているのが確認できます。  
+![Build01](images/No06_build03.png)
 
 
 # Outline effect
@@ -166,6 +169,8 @@ m_font->DrawString(m_spriteBatch.get(), output, m_fontPos, Colors::White, 0.f, o
 
 m_spriteBatch->End();
 ```
+
+![Build01](images/No06_build04.png)
 
 # More to explore
 * もし文字をクラシックコンソールアプリケーションのようにレンダリングしたい場合は[TextConsole](https://github.com/Microsoft/DirectXTK/wiki/TextConsole)を参照してください
