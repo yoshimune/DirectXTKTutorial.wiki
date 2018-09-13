@@ -37,7 +37,56 @@ Microsoft::WRL::ComPtr<ID3D11InputLayout> m_inputLayout;
 
 **Game.cpp**内の`CreateDevice`に以下を追加してください
 ```
+m_states = std::make_unique<CommonStates>(m_d3dDevice.Get());
+
+m_effect = std::make_unique<BasicEffect>(m_d3dDevice.Get());
+m_effect->SetVertexColorEnabled(true);
+
+void const* shaderByteCode;
+size_t byteCodeLength;
+
+m_effect->GetVertexShaderBytecode(&shaderByteCode, &byteCodeLength);
+
+DX::ThrowIfFailed(
+	m_d3dDevice->CreateInputLayout(VertexPositionColor::InputElements,
+		VertexPositionColor::InputElementCount,
+		shaderByteCode, byteCodeLength,
+		m_inputLayout.ReleaseAndGetAddressOf()));
+
+m_batch = std::make_unique<PrimitiveBatch<VertexPositionColor>>(m_d3dContext.Get());
 ```
+
+**Game.cpp**の`OnDeviceLost`に以下を追加してください
+```
+m_states.reset();
+m_effect.reset();
+m_batch.reset();
+m_inputLayout.Reset();
+```
+
+**Game.cpp**の`Render`に以下を追加してください
+```
+m_d3dContext->OMSetBlendState(m_states->Opaque(), nullptr, 0xFFFFFFFF);
+m_d3dContext->OMSetDepthStencilState(m_states->DepthNone(), 0);
+m_d3dContext->RSSetState(m_states->CullNone());
+
+m_effect->Apply(m_d3dContext.Get());
+
+m_d3dContext->IASetInputLayout(m_inputLayout.Get());
+
+m_batch->Begin();
+
+VertexPositionColor v1(Vector3(0.f, 0.5f, 0.5f), Colors::Yellow);
+VertexPositionColor v2(Vector3(0.5f, -0.5f, 0.5f), Colors::Yellow);
+VertexPositionColor v3(Vector3(-0.5f, -0.5f, 0.5f), Colors::Yellow);
+
+m_batch->DrawTriangle(v1, v2, v3);
+
+m_batch->End();
+```
+
+Build & Runをすると、黄色い三角形が表示されていることがわかります。
+
 
 
 [[Next:No.08 3D shapes|No.08 3D shapes]]  
