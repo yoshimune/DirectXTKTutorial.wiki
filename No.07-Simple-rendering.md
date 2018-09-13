@@ -88,6 +88,47 @@ m_batch->End();
 Build & Runをすると、黄色い三角形が表示されていることがわかります。
 
 
+# Pixel vs. normalized coordinates
+
+上記の画像は、スクリーン解像度から独立した`-1`から`1`の座標系で描画されています。ウィンドウの大きさを変更しても、三角形の大きさは変わりません。。もし代わりにスクリーンピクセル座標系([SpriteBatch](https://github.com/Microsoft/DirectXTK/wiki/SpriteBatch)で使用されていた)を使用したい場合は以下のようにします。
+
+**Game.cpp**の`CreateResources`に以下を追加します
+```
+Matrix proj = Matrix::CreateScale(2.f / float(backBufferWidth),
+	-2.f / float(backBufferHeight), 1.f) * Matrix::CreateTranslation(-1.f, 1.f, 0.f);
+m_effect->SetProjection(proj);
+```
+> projection matrixは`Matrix::CreateOrthographicOffCenrter(0.f, float(backBufferWidth), float(backBufferHeight), 0.f, 0.f, 1.f);` としても作成できます
+
+**Game.cpp**内の`Render`を以下のように修正してください
+```
+m_d3dContext->OMSetBlendState(m_states->Opaque(), nullptr, 0xFFFFFFFF);
+m_d3dContext->OMSetDepthStencilState(m_states->DepthNone(), 0);
+m_d3dContext->RSSetState(m_states->CullNone());
+
+m_effect->Apply(m_d3dContext.Get());
+
+m_d3dContext->IASetInputLayout(m_inputLayout.Get());
+
+m_batch->Begin();
+
+// ここの座標を変更する
+VertexPositionColor v1(Vector3(400.f, 150.f, 0.f), Colors::Yellow);
+VertexPositionColor v2(Vector3(600.f, 450.f, 0.f), Colors::Yellow);
+VertexPositionColor v3(Vector3(200.f, 450.f, 0.f), Colors::Yellow);
+
+m_batch->DrawTriangle(v1, v2, v3);
+
+m_batch->End();
+```
+
+Build & Run すると、同じ画像が表示されます。しかし、ウィンドウの大きさを変えると、三角形の大きさも合わせて変わっていきます。
+
+## Technicak notes
+* shaderクラスのBasicEffectファミリは`DirectXTK.lib`に組み込まれたshader codeを静的なデータとして使用するため、実行時にシェーダーを困憊する必要も、ディスクからデータファイルをロードする必要もありません
+* 内部的に、SpriteBatchとPrimitiveBatchは、CPU・GPU間で共有される特別な静的vertexバッファオブジェクトではなく動的なvertexバッファオブジェクトを使用します。一般的に、静的なvertexバッファはGPUのみがアクセスできるビデオメモリーに直接配置することができるため、可能であれば静的なvertexバッファを使用することをお勧めします。
+* このレッスンではシェーダー内でテクスチャを使用していません。よって`sampler state object`を使う必要はありません。
+* 必ず`SetVertexColorEnabled`を`GetVertexShaderBytecode`より前に呼び出してください。シェーダー置換の順序は実際にレンダリング結果に影響します。より詳しい情報は[IEffect](https://github.com/Microsoft/DirectXTK/wiki/IEffect) を参考にしてください。
 
 [[Next:No.08 3D shapes|No.08 3D shapes]]  
 [[Prev:No.06 Drawing text|No.06 Drawing text]]  
