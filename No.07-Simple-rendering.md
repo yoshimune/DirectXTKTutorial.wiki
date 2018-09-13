@@ -130,5 +130,94 @@ Build & Run すると、同じ画像が表示されます。しかし、ウィ�
 * このレッスンではシェーダー内でテクスチャを使用していません。よって`sampler state object`を使う必要はありません。
 * 必ず`SetVertexColorEnabled`を`GetVertexShaderBytecode`より前に呼び出してください。シェーダー置換の順序は実際にレンダリング結果に影響します。より詳しい情報は[IEffect](https://github.com/Microsoft/DirectXTK/wiki/IEffect) を参考にしてください。
 
+
+# State Objects
+`CullNone` を使用すると、ラスタライザステートは三角形と四角形（Direct3Dでは3角形を2つつなぎ合わせたもの）を任意の"winding order"で描画することを許可します。  
+もし`Render`を以下のように修正したとすると
+```
+m_d3dContext->RSSetState(m_states->CullClockwise());
+```
+build & run しても何も表示されなくなります。なぜなら、三角形の"winding order"は時計回りで指定されるためです。  
+もし、以下のように修正したならば
+```
+m_d3dContext->RSSetState( m_states->CullCounterClockwise() );
+```
+build & run すると三角形が表示されます。
+
+'閉じたオブジェクト'は通常であれば[backface culling](https://en.wikipedia.org/wiki/Back-face_culling)がで起用されます。この設定は観測者の方を向いていない三角形を破棄し、ピクセルシェーダーが実行されるピクセルをへらす事によって、描画を高速化することができます。
+
+> カリングは点・線のモードでは影響がありません
+
+# Drawing a grid
+
+**Game.h**の`Game`クラスのprivateスコープに以下を追加してください
+
+```
+DirectX::SimpleMath::Matrix m_world;
+DirectX::SimpleMath::Matrix m_view;
+DirectX::SimpleMath::Matrix m_proj;
+```
+
+**Game.cpp**の`CreateDevice`に以下を追加して下さい
+```
+m_world = Matrix::Identity;
+```
+
+**Game.cpp**の`CreateResources`に以下のように修正して下さい
+```
+m_view = Matrix::CreateLookAt(Vector3(2.f, 2.f, 2.f), Vector3::Zero, Vector3::UnitY);
+	m_proj = Matrix::CreatePerspectiveFieldOfView(XM_PI / 4.f, float(backBufferWidth) / float(backBufferHeight), 0.1f, 10.f);
+
+	m_effect->SetView(m_view);
+	m_effect->SetProjection(m_proj);
+```
+
+**Game.cpp**の`Render`を以下のように修正してください
+```
+m_d3dContext->OMSetBlendState(m_states->Opaque(), nullptr, 0xFFFFFFFF);
+m_d3dContext->OMSetDepthStencilState(m_states->DepthNone(), 0);
+m_d3dContext->RSSetState(m_states->CullNone());
+
+m_effect->Apply(m_d3dContext.Get());
+
+m_d3dContext->IASetInputLayout(m_inputLayout.Get());
+
+m_batch->Begin();
+
+Vector3 xaxis(2.f, 0.f, 0.f);
+Vector3 yaxis(0.f, 0.f, 2.f);
+Vector3 origin = Vector3::Zero;
+
+size_t divisions = 20;
+
+for (size_t i = 0; i <= divisions ; ++i)
+{
+	float fPercent = float(i) / float(divisions);
+	fPercent = (fPercent * 2.0f) - 1.0f;
+
+	Vector3 scale = xaxis * fPercent + origin;
+
+	VertexPositionColor v1(scale - yaxis, Colors::White);
+	VertexPositionColor v2(scale + yaxis, Colors::White);
+	m_batch->DrawLine(v1, v2);
+}
+
+for (size_t i = 0; i <= divisions; ++i) {
+	float fPercent = float(i) / float(divisions);
+	fPercent = (fPercent * 2.0f) - 1.0f;
+
+	Vector3 scale = yaxis * fPercent + origin;
+
+	VertexPositionColor v1(scale - xaxis, Colors::White);
+	VertexPositionColor v2(scale + xaxis, Colors::White);
+	m_batch->DrawLine(v1, v2);
+}
+
+m_batch->End();
+```
+
+Build & run するとグリッドが表示されます
+
+
 [[Next:No.08 3D shapes|No.08 3D shapes]]  
 [[Prev:No.06 Drawing text|No.06 Drawing text]]  
