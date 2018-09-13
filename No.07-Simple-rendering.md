@@ -35,7 +35,10 @@ std::unique_ptr<DirectX::PrimitiveBatch<DirectX::VertexPositionColor>> m_batch;
 Microsoft::WRL::ComPtr<ID3D11InputLayout> m_inputLayout;
 ```
 
-**Game.cpp**
+**Game.cpp**内の`CreateDevice`に以下を追加してください
+```
+```
+
 
 [[Next:No.08 3D shapes|No.08 3D shapes]]  
 [[Prev:No.06 Drawing text|No.06 Drawing text]]  
