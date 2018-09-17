@@ -30,8 +30,19 @@ ComPtr<ID3D11RasterizerState> rasterState;
 device->RSSetState( rasterState.Get() );
 ```
 
->もし、なぜ`.get()`と`.Get()`を使用してスマートポインタから通常のポインタへ変換する必要があるのかを知りたい場合は[この投稿](https://herbsutter.com/2012/06/21/reader-qa-why-dont-modern-smart-pointers-implicitly-convert-to/)を参照してください
+>なぜ`.get()`と`.Get()`を使用してスマートポインタから通常のポインタへ変換する必要があるのかを知りたい場合は[この投稿](https://herbsutter.com/2012/06/21/reader-qa-why-dont-modern-smart-pointers-implicitly-convert-to/)を参照してください
 
+多くのDirect3DAPIは実際にCOMオブジェクトのポインタ配列を取得します。なぜなら、一つ以上のオブジェクトが一度を渡すことができるためです。一つだけ渡す時、大抵`GetAddressOf()`関数を使います。なぜならば、`**`(ポインタのポインタ)を引数として渡すためです。`operator&`は`ReleaseAndGetAddressOf()`にマップされているため、入力配列へのポインタを取得するDirect3D関数を呼び出す時、単一のポインタを渡しているので、明示的に`GetAddressOf()`を使用してください。
+
+```cpp
+context->OMSetRenderTargets(1, m_renderTargetView.GetAddressOf(),
+    m_depthStencilView.Get());
+// or
+auto rt = m_renderTargetView.Get();
+context->OMSetRenderTargets(1, &rt, m_depthStencilView.Get());
+```
+
+例えば、`context->OMSetRenderTargets(1, &m_renderTarget)`
 
 ## 参考
 https://github.com/Microsoft/DirectXTK/wiki/ComPtr
