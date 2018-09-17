@@ -151,7 +151,56 @@ delete pint;
 * 配列を扱うことができる。
   * ただし、明示的に`deleter`を指定する必要がある
 
+### 使い方
+ほとんど`unique_ptr<T>`と同じですが、特に注意する点のみ書き出していきます。
 
+#### 所有権を委ねる
+
+`unique_ptr<T>`と同様にコンストラクタか`reset(pointer)`を使用します。ただし、`shared_ptr<T>`の場合は自身のカウンタも動的にメモリ確保する必要があるため、これらの**メモリ確保を同時に行うことのできる`make_shared<T>(args...)`を使用すべきです。**
+
+```cpp
+//コンストラクタや、reset関数を使ってのメモリ割り当てが可能
+std::shared_ptr<int> ptr(new int(10));
+std::shared_ptr<int> ptr2;
+ptr2.reset(new int(10));
+
+//make_shared関数を使うと、効率よくメモリを確保できる（C++11から使える）
+std::shared_ptr<int> ptr3=std::make_shared<int>(10);
+
+//複数の引数を持つコンストラクタも、make_sharedから呼び出せる
+typedef std::pair<int,double> int_double_t;
+std::shared_ptr<int_double_t> ptr4=std::make_shared<int_double_t>(10,0.4);
+```
+
+### 循環参照
+`shared_ptr<T>`は複数のスマートポインタが同じポインタの所有権を有することができる反面、**循環参照**と呼ばれるメモリリークを発生させる可能性があります。
+
+```cpp
+#include<memory>
+class hoge{
+public:
+   std::shared_ptr<hoge> ptr;
+};
+int main(){
+   std::shared_ptr<hoge> pHoge1=std::make_shared<hoge>();
+   std::shared_ptr<hoge> pHoge2=std::make_shared<hoge>();
+
+   //Hoge1のメンバ変数で、pHoge2を参照する
+   pHoge1->ptr=pHoge2;
+   //Hoge2のメンバ変数で、pHoge1を参照する
+   pHpge2->ptr=pHoge1;
+
+   return 0;
+}//shared_ptrのディストラクタが呼ばれるのに、確保した二つのhogeが解放されない。
+```
+
+`pHoge1`・`pHoge2`が指すメモリに確保された`Hoge`をそれぞれHoge1、Hoge2とします。  
+`pHoge1`のデストラクタが呼ばれると、Hoge1の所有権を破棄します。しかし、Hoge1の所有権はHoge2.ptrが持っているので、Hoge1は解放されません。  
+`pHoge2`のデストラクタが呼ばれると、Hoge2の所有権を破棄します。しかし、Hoge2の所有権はHoge1.ptrが持っているのでHoge2は解放されません。  
+結果、Hoge1・Hoge2はずっと解放されず、メモリリークとなります。
+
+
+## weak_ptr
 
 
 https://qiita.com/hmito/items/db3b14917120b285112f
