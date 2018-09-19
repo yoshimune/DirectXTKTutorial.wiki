@@ -32,3 +32,16 @@ https://github.com/Microsoft/DirectXTK/wiki/VertexTypes
 入力アセンブラーステージの入力データにアクセスします。
 
 https://msdn.microsoft.com/ja-jp/library/ee419857(v=vs.85).aspx
+
+
+## ID3D11Device
+デバイスインターフェイスです。デバイスインターフェイスは仮想アダプタを表します。これはリソースを作成するために使用されます。(デバイスについては[こちら](https://msdn.microsoft.com/ja-jp/library/ee422090(v=vs.85).aspx))  
+
+https://docs.microsoft.com/ja-jp/windows/desktop/api/d3d11/nn-d3d11-id3d11device
+
+## ID3D11Device1
+`ID3D11Device`にいくつかの関数を追加したものです。
+
+https://docs.microsoft.com/en-us/windows/desktop/api/d3d11_1/nn-d3d11_1-id3d11device1
+
+
