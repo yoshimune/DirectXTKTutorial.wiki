@@ -1,6 +1,18 @@
 #ComPtr
 `Microsoft::WRL::ComPtr`はCOMオブジェクトのためのC++スマートポインタテンプレートです。COMはWindows Runtime(WinRT)のC++プログラミングに広く使われています。Win32デスクトップアプリケーションでも動作します。ATLの`CComPtr`に似た作りですが、いくつかの使いやすい改良が加えられています。`Microsoft::WRL::ComPtr`はWindows 8.x SDKとWindows 10 SDKに含まれており、これはATLとは違い、ExpressバージョンのVisualStudioで使用できます。_DirectX Tool Kit_にてCOM参照回数の管理のために広く使われています。
 
+# COM Component Object Model
+
+COMはプラットフォームに依存しない、相互に作用するバイナリソフトウェアコンポーネントを構築するための分散型オブジェクト指向システムです。  
+COMを理解するためには、オブジェクト指向言語を学ぶことではなく基礎的なことを学ぶことが重要です。  
+COMはアプリケーションの構造化方法も指定しません。言語構造・実装方法の詳細はアプリケーション開発者に委ねられています。
+COMはCOMオブジェクト（COMコンポーネントとも呼ばれる）を他のオブジェクトとやりとりすることを可能にするオブジェクトモデルとプログラミング要件を指定します。これらのオブジェクトは単一のプロセス内、別のプロセス内、リモートコンピュータ上に存在することもできます。別のプログラム言語で書くことができ、構造的に全く異なっているかもしれません。そのため、COMは_binary standard_と呼ばれています（_standard_とはプログラムがバイナリマシンコードに変換された後に適用されるということ）。
+
+
+https://docs.microsoft.com/en-us/windows/desktop/com/the-component-object-model
+https://docs.microsoft.com/en-us/windows/desktop/com/component-object-model--com--portal
+https://www.kekyo.net/2015/12/21/5510
+
 ## Header
 ```cpp
 #include <wrl.h>
