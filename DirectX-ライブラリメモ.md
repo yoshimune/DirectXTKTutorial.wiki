@@ -45,3 +45,24 @@ https://docs.microsoft.com/ja-jp/windows/desktop/api/d3d11/nn-d3d11-id3d11device
 https://docs.microsoft.com/en-us/windows/desktop/api/d3d11_1/nn-d3d11_1-id3d11device1
 
 
+## ID3D11Device::CreateInputLayout
+
+入力アセンブラステージで使用される入力バッファデータを記述するための入力レイアウトオブジェクトを作成します。  
+（入力アセンブラステージに関しては[この辺](https://msdn.microsoft.com/ja-jp/library/hh873194.aspx)を参照）
+
+作成した入力レイアウトオブジェクトは描画APIを呼び出す前に入力アセンブラステージにバインドする必要があります。  
+シェーダー[シグネチャ](http://e-words.jp/w/%E3%82%B7%E3%82%B0%E3%83%8D%E3%83%81%E3%83%A3.html)から入力レイアウト、オブジェクトが作成されると、同じ入力シグネチャ（セマンティクス含む）を持つ他のシェーダーでこの入力レイアウトオブジェクトを再使用できます。これにより同じ入力を持つ多数のシェーダーを使用する場合に、入力レイアウトオブジェクトの作成が簡素化されます。
+
+
+
+```cpp
+HRESULT CreateInputLayout(
+  const D3D11_INPUT_ELEMENT_DESC *pInputElementDescs,
+  UINT NumElements,
+  const void *pShaderBytecodeWithInputSignature,
+  SIZE_T BytecodeLength,
+  ID3D11InputLayout **ppInputLayout
+);
+```
+
+https://msdn.microsoft.com/ja-jp/library/ee419795(v=vs.85).aspx
