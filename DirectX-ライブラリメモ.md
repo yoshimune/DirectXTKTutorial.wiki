@@ -54,7 +54,6 @@ https://docs.microsoft.com/en-us/windows/desktop/api/d3d11_1/nn-d3d11_1-id3d11de
 シェーダー[シグネチャ](http://e-words.jp/w/%E3%82%B7%E3%82%B0%E3%83%8D%E3%83%81%E3%83%A3.html)から入力レイアウト、オブジェクトが作成されると、同じ入力シグネチャ（セマンティクス含む）を持つ他のシェーダーでこの入力レイアウトオブジェクトを再使用できます。これにより同じ入力を持つ多数のシェーダーを使用する場合に、入力レイアウトオブジェクトの作成が簡素化されます。
 
 
-
 ```cpp
 HRESULT CreateInputLayout(
   const D3D11_INPUT_ELEMENT_DESC *pInputElementDescs,
