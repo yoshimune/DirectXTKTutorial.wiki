@@ -1,4 +1,4 @@
-#ComPtr
+# ComPtr
 `Microsoft::WRL::ComPtr`はCOMオブジェクトのためのC++スマートポインタテンプレートです。COMはWindows Runtime(WinRT)のC++プログラミングに広く使われています。Win32デスクトップアプリケーションでも動作します。ATLの`CComPtr`に似た作りですが、いくつかの使いやすい改良が加えられています。`Microsoft::WRL::ComPtr`はWindows 8.x SDKとWindows 10 SDKに含まれており、これはATLとは違い、ExpressバージョンのVisualStudioで使用できます。_DirectX Tool Kit_にてCOM参照回数の管理のために広く使われています。
 
 # COM Component Object Model
@@ -6,7 +6,7 @@
 COMはプラットフォームに依存しない、相互に作用するバイナリソフトウェアコンポーネントを構築するための分散型オブジェクト指向システムです。  
 COMを理解するためには、オブジェクト指向言語を学ぶことではなく基礎的なことを学ぶことが重要です。  
 COMはアプリケーションの構造化方法も指定しません。言語構造・実装方法の詳細はアプリケーション開発者に委ねられています。
-COMはCOMオブジェクト（COMコンポーネントとも呼ばれる）を他のオブジェクトとやりとりすることを可能にするオブジェクトモデルとプログラミング要件を指定します。これらのオブジェクトは単一のプロセス内、別のプロセス内、リモートコンピュータ上に存在することもできます。別のプログラム言語で書くことができ、構造的に全く異なっているかもしれません。そのため、COMは_binary standard_と呼ばれています（_standard_とはプログラムがバイナリマシンコードに変換された後に適用されるということ）。
+COMはCOMオブジェクト（COMコンポーネントとも呼ばれる）を他のオブジェクトとやりとりすることを可能にするオブジェクトモデルとプログラミング要件を指定します。これらのオブジェクトは単一のプロセス内、別のプロセス内、リモートコンピュータ上に存在することもできます。別のプログラム言語で書くことができ、構造的に全く異なっているかもしれません。そのため、COMは _binary standard_ と呼ばれています（ _standard_ とはプログラムがバイナリマシンコードに変換された後に適用されるということ）。
 
 
 https://docs.microsoft.com/en-us/windows/desktop/com/the-component-object-model
@@ -44,7 +44,7 @@ device->RSSetState( rasterState.Get() );
 
 >なぜ`.get()`と`.Get()`を使用してスマートポインタから通常のポインタへ変換する必要があるのかを知りたい場合は[この投稿](https://herbsutter.com/2012/06/21/reader-qa-why-dont-modern-smart-pointers-implicitly-convert-to/)を参照してください
 
-多くのDirect3DAPIは実際にCOMオブジェクトのポインタ配列を取得します。なぜなら、一つ以上のオブジェクトが一度を渡すことができるためです。一つだけ渡す時、大抵`GetAddressOf()`関数を使います。なぜならば、`**`(ポインタのポインタ)を引数として渡すためです。`operator&`は`ReleaseAndGetAddressOf()`にマップされているため、入力配列へのポインタを取得するDirect3D関数を呼び出す時、単一のポインタを渡しているので、明示的に`GetAddressOf()`を使用してください。
+多くのDirect3DAPIは実際にCOMオブジェクトのポインタ配列を取得します。なぜなら、APIは一つ以上のオブジェクトを一度に渡すことができるためです。一つだけ渡す時、大抵 `GetAddressOf()` 関数を使います。なぜならば、`**`(ポインタのポインタ)を引数として渡すためです。`operator&` は `ReleaseAndGetAddressOf()` にマップされているため、入力配列へのポインタを取得するDirect3D関数を呼び出す時、単一のポインタを渡しているので、明示的に`GetAddressOf()`を使用してください。
 
 ```cpp
 context->OMSetRenderTargets(1, m_renderTargetView.GetAddressOf(),
@@ -54,7 +54,18 @@ auto rt = m_renderTargetView.Get();
 context->OMSetRenderTargets(1, &rt, m_depthStencilView.Get());
 ```
 
-例えば、`context->OMSetRenderTargets(1, &m_renderTarget)`
+例えば、`context->OMSetRenderTargets(1, &m_renderTarget, m_depthStencilView.Get());` を使った場合、 `m_renderTargetView` 変数は `OMSetRenderTargets` が呼ばれる前に開放され、結果はクラッシュする可能性があります。
+
+もしDirect3Dインターフェイスポインタ配列を構築する場合、 `ComPtr<T>` を `T*` に変換する方法が無いため、一つのローカル変数として構築する必要があります。
+
+```cpp
+ID3D11SamplerState* samplers[] = { sampler1.Get(), sampler2.Get() };
+context->PSSetSamplers(0, _countof(samplers), samplers);
+```
+
+# Initialization
+
+
 
 ## 参考
 https://github.com/Microsoft/DirectXTK/wiki/ComPtr
