@@ -64,8 +64,27 @@ context->PSSetSamplers(0, _countof(samplers), samplers);
 ```
 
 # Initialization
+一般的に、新しくComPtrを作成した後COM作成ファンクションかファクトリを使う場合、ComPtrがnullになっているのが既知であるので `GetAddressOf()` を使うことができます。
 
+```cpp
+ComPtr<ID3D11Device> device;
 
+hr = D3D11CreateDevice( ..., device.GetAddressOf(), ...);
+// or
+hr = D3D11CreateDevice(..., &device, ...);
+```
+
+もしComPtrをクラスのメンバーとして使用する場合、 `ReleaseAndGetAddressOf()` を使用し確実に存在するオブジェクト参照が正しく開放されるようにしてください。`operator&` のオーバーロードは `ReleaseAndGetAddressOf()` と同じように使えます。しかし、明確なメソッド名の使用はコードを読みやすくします。
+
+```cpp
+ComPtr<ID3D11Device> m_device;
+
+hr = D3D11CreateDevice( ..., device.ReleaseAndGetAddressOf(), ...);
+// or
+hr = D3D11CreateDevice(..., &m_device, ...);
+```
+
+> ATLのCComPtrはリソースリークを引き起こす可能性のある `operator&` のオブジェクトが常にnullであると警告します。
 
 ## 参考
 https://github.com/Microsoft/DirectXTK/wiki/ComPtr
