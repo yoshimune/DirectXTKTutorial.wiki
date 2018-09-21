@@ -1,0 +1,1 @@
+[ここ](https://msdn.microsoft.com/ja-jp/library/ee422092(v=vs.85).aspx)参照
