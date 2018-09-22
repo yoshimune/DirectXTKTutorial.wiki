@@ -86,6 +86,64 @@ hr = D3D11CreateDevice(..., &m_device, ...);
 
 > ATLのCComPtrはリソースリークを引き起こす可能性のある `operator&` のオブジェクトが常にnullであると警告します。
 
+# Parameters
+ComPtr変数を値として渡すと、参照カウントが増加または減少することに注意してください。固定参照のスマートポインタで渡すか、未処理のポインタを変わりに渡すことで回避することができます。未処理のポインタは通常より柔軟な選択となります。しかし、呼び出し側で`Get()`を使用する必要があります。
+
+```cpp
+void func(const Microsofe::WRL::ComPtr<T>& param);
+// or
+void func(T* param);
+```
+
+コンストラクタにComPtrを渡す時、通常新しいクラスに参照カウントを増加させ、 未処理のポインタを新しく `ComPtr<T>` として割り当てるか、または `ComPtr<T>` を別のものにコピーすることによって自動で処理されるようにします。
+
+# Obtaining new interfaces
+
+Comptrは、`QueryInterface`がCOMオブジェクトを呼ぶための多くの単純な構文を提供します。
+
+```cpp
+ComPtr<ID3D11Device> device;
+
+hr = D3D11CreateDevice( ..., device.GetAddressOf(), ... );
+if (SUCCEEDED(hr))
+   // device created
+
+ComPtr<ID3D11Device1> device1;
+hr = device.As( &device1 );
+if (SUCCEEDED(hr))
+{
+    // was able to obtain the ID3DDevice1 interface
+    // (we are on a DirectX 11.1+ system)
+    device1->...
+}
+
+ComPtr<ID3D11Debug> d3dDebug;
+hr = device.As( &d3dDebug );
+if (SUCCEEDED(hr))
+{
+    // was able to obtain the ID3D11Debug interface
+    d3dDebug->...
+}
+```
+
+> `CopyTo` は `As` と同じように使えます
+
+# Clearing a ComPtr
+
+もし特定のComPtrから参照を解放したい場合は、 `Reset()` を使います。これはComPtrにnullptrをセットし以前の参照を解放します。
+
+```cpp
+ComPtr<ID3D11Debug> d3dDebug;
+...
+d3dDebug.Reset();
+```
+
+> `d3dDebug = nullptr;` は同じ処理ですが、`Reset`の方が少し明瞭です。
+
+# Checking for null
+
+
+
 ## 参考
 https://github.com/Microsoft/DirectXTK/wiki/ComPtr
 https://msdn.microsoft.com/ja-jp/library/br244983.aspx
