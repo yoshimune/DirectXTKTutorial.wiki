@@ -141,7 +141,35 @@ d3dDebug.Reset();
 > `d3dDebug = nullptr;` は同じ処理ですが、`Reset`の方が少し明瞭です。
 
 # Checking for null
+多くのスマートポインタにように、`operator bool` があります。ComPtrのnullチェックに使用できます。
 
+```cpp
+if(!id3dDebug)
+    // d3dDebug is currently set to nullptr
+    ...
+    assert(d3dDebug); //trigger error in debug builds if d3dDebug is set to null
+```
+
+# Constructing, assigning, and copying ComPtr
+
+ComPtrを未処理のポインタか別のComPtrのコピーコンストラクタに渡す場合、参照カウンタが増加することを覚えておいてください。これは元の未処理ポインタかComPtrの `Relese` が呼ばれるまで続くと想定されます。また、新設コピーは `Release` が呼ばれます。
+
+もし未処理のポインタを参照カウンタ変更させずにComPtrに渡したい場合、`Attach` を使います。
+
+もしあるComPtrが所有しているポインタを別のComPtrに参照カウンタ変更させずに別のComPtrに渡したい場合（つまり、所有権を変更したい場合）は、元のComPtrで`Detach`を使ってから新しいポインタに `Attach` する必要があります。あるいは、 `Swap` を使って同じことができます。このとき、譲渡先のComPtrはnullである必要があります。
+
+ComPtrはmoveコンストラクタとアサインオペレーターを持っており、両者とも `Swap` より効率的です。
+
+> `&`, `GetAddressOf`, `ReleaseAndGetAddressOf` を使用したときは参照カウントは変更されません。通常、既に増加した参照カウントがコンテキストで使用されるためです。
+
+
+# IUnknown methods
+
+ComPtrはIUnknownの基礎的なメソッド `AddRef`, `Release`, `QueryInterface` を隠すため、いくつかの長所を持ちます。代わりに様々なComPtrの機能を使用して同じ効果を達成する必要があります。
+
+# Platform notes
+
+過半数のWindows Runtime Template Liblary(WRL) はウィンドウズストアとUWPプラットフォームで導入された新しいWinRt形式のAPIを簡単に使用できるようにすることを目的としています。純粋なC++テンプレートライブラリであり、C++/CX拡張を利用しません。これらはC++のWinRT APIを使用する別の方法です。しかし、この2つを簡単に組み合わせて使用することができ、ほとんどのC++/CXプログラムがDirect3DのようなWinRTでないCOMオブジェクトを管理するため、少なくとも`Microsoft::WRL::ComPtr`を使用します。
 
 
 ## 参考
