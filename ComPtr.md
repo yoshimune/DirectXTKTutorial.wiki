@@ -171,6 +171,17 @@ ComPtrはIUnknownの基礎的なメソッド `AddRef`, `Release`, `QueryInterfac
 
 過半数のWindows Runtime Template Liblary(WRL) はウィンドウズストアとUWPプラットフォームで導入された新しいWinRt形式のAPIを簡単に使用できるようにすることを目的としています。純粋なC++テンプレートライブラリであり、C++/CX拡張を利用しません。これらはC++のWinRT APIを使用する別の方法です。しかし、この2つを簡単に組み合わせて使用することができ、ほとんどのC++/CXプログラムがDirect3DのようなWinRTでないCOMオブジェクトを管理するため、少なくとも`Microsoft::WRL::ComPtr`を使用します。
 
+WRLは純粋なC++テンプレートライブラリであるため、Windows 8.x, Windows10 SDK 以上の、特定のプラットフォームのサポート要件はありません。したがって、Windows Vista, Windows 7, Windows 8.x, Windows 10, Windows Store, Windows Phone, Xbox One, universal Windows アプリケーション用にビルドしたデスクトップアプリケーションで自由に使用できます。
+
+# Remark
+
+もともと非ATLオプションとして意図されていた、古いVisual Studioポインタークラスである `_com_ptr_t` を使用することは推奨されていません。
+
+もし[C++/WinRT projections](https://github.com/Microsoft/cppwinrt)を使用する場合、 `winrt::com_ptr` を `Microsoft::WRL::ComPtr`の代わりに使用することもできます。
+
+WRLは管理されたC++(`/clr`)プロジェクトをサポートしません。この場合、ATLの `CComPtr` を利用し、`operator&`の動作の違いを念頭に置いてください。
+
+
 
 ## 参考
 https://github.com/Microsoft/DirectXTK/wiki/ComPtr
