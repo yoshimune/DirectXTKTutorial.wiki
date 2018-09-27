@@ -25,7 +25,6 @@ https://github.com/Microsoft/DirectXTK/wiki/PrimitiveBatch
 
 https://github.com/Microsoft/DirectXTK/wiki/VertexTypes
 
-
 # d3d11.h
 
 ## ID3D11InputLayout
@@ -65,3 +64,48 @@ HRESULT CreateInputLayout(
 ```
 
 https://msdn.microsoft.com/ja-jp/library/ee419795(v=vs.85).aspx
+
+
+## ID3D11DeviceContext::OMSetBlendState
+
+出力結合ステージのブレンディングステートを設定します。  
+引数を見たほうがわかりやすいかもしれません。
+
+```cpp
+void OMSetBlendState(
+  ID3D11BlendState *pBlendState,
+  const FLOAT BlendFactor[4],
+  UINT SampleMask
+);
+```
+
+* _pBlendState_
+  * ブレンディングステートインターフェースへのポインタです。
+  * DXTだと`CommonStates->Opaque()`とかを設定します
+  * [ID3D11BlendState](https://msdn.microsoft.com/ja-jp/library/ee419530(v=vs.85).aspx)参照
+* _BlendFactor_
+  * ブレンディング配列
+  * [D3D11_BLEND_BLEND_FACTOR](https://msdn.microsoft.com/ja-jp/library/ee416042(v=vs.85).aspx)参照
+* _SampleMask_
+  * 32ビットサンプルカバレッジ
+  * 既定値は _0xffffffff_
+
+https://msdn.microsoft.com/ja-jp/library/ee419702(v=vs.85).aspx
+
+## ID3D11DeviceContext::OMSetDepthStencilState
+
+出力結合ステージの震度ステンシルステートを設定します。
+
+https://msdn.microsoft.com/ja-jp/library/ee419704(v=vs.85).aspx
+
+## ID3D11DeviceContext::RSSetState
+
+パイプラインラスタライザーステージのラスタライザステートを設定します。
+
+https://msdn.microsoft.com/ja-jp/library/ee419742(v=vs.85).aspx
+
+## ID3D11DeviceContext::IASetInputLayout
+
+入力アセンブラーステージに入力レイアウトオブジェクトをバインドします。
+
+https://msdn.microsoft.com/ja-jp/library/ee419688(v=vs.85).aspx
