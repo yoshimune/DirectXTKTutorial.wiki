@@ -90,7 +90,7 @@ Build & Runをすると、黄色い三角形が表示されていることがわ
 
 # Pixel vs. normalized coordinates
 
-上記の画像は、スクリーン解像度から独立した`-1`から`1`の座標系で描画されています。ウィンドウの大きさを変更しても、三角形の大きさは変わりません。。もし代わりにスクリーンピクセル座標系([SpriteBatch](https://github.com/Microsoft/DirectXTK/wiki/SpriteBatch)で使用されていた)を使用したい場合は以下のようにします。
+上記の画像は、スクリーン解像度から独立した`-1`から`1`の座標系で描画されています。ウィンドウの大きさを変更しても、ウィンドウに対する三角形の大きさ（比率）は変わりません。もし代わりにスクリーンピクセル座標系([SpriteBatch](https://github.com/Microsoft/DirectXTK/wiki/SpriteBatch)で使用されていた)を使用したい場合は以下のようにします。
 
 **Game.cpp**の`CreateResources`に以下を追加します
 ```
@@ -125,7 +125,7 @@ m_batch->End();
 Build & Run すると、同じ画像が表示されます。しかし、ウィンドウの大きさを変えると、三角形の大きさも合わせて変わっていきます。
 
 ## Technicak notes
-* shaderクラスのBasicEffectファミリは`DirectXTK.lib`に組み込まれたshader codeを静的なデータとして使用するため、実行時にシェーダーを困憊する必要も、ディスクからデータファイルをロードする必要もありません
+* shaderクラスのBasicEffectファミリは`DirectXTK.lib`に組み込まれたshader codeを静的なデータとして使用するため、実行時にシェーダーをコンパイルする必要も、ディスクからデータファイルをロードする必要もありません
 * 内部的に、SpriteBatchとPrimitiveBatchは、CPU・GPU間で共有される特別な静的vertexバッファオブジェクトではなく動的なvertexバッファオブジェクトを使用します。一般的に、静的なvertexバッファはGPUのみがアクセスできるビデオメモリーに直接配置することができるため、可能であれば静的なvertexバッファを使用することをお勧めします。
 * このレッスンではシェーダー内でテクスチャを使用していません。よって`sampler state object`を使う必要はありません。
 * 必ず`SetVertexColorEnabled`を`GetVertexShaderBytecode`より前に呼び出してください。シェーダー置換の順序は実際にレンダリング結果に影響します。より詳しい情報は[IEffect](https://github.com/Microsoft/DirectXTK/wiki/IEffect) を参考にしてください。
