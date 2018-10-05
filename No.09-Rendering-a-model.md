@@ -71,6 +71,10 @@ Build and Run
 ![01](images/No9/1.png)
 
 
+# Updating effects settings in a model
+
+Modelクラスは自動でロード済みマテリアルのためのエフェクトを作成します。マテリアルにはデフォルトでライティングパラメータをセットされています。
+
 
 [[Next:10.Using skinned models|10.Using skinned models]]  
 [[Prev:No.08 3D shapes|No.08 3D shapes]]  
