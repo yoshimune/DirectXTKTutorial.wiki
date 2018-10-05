@@ -219,5 +219,95 @@ m_batch->End();
 Build & run するとグリッドが表示されます
 
 
+# Anti-aliasing
+
+グリッドの画像を見てみると、線が細くなっていたりギザギザになっている箇所があります。よりよいビジュアルを作り出すため、**Game.cpp**の**Update**に以下を追加します
+
+```cpp
+m_world = Matrix::CreateRotationY(cosf(static_cast<float>(timer.GetTotalSeconds())));
+```
+
+Build and Run するとグリッドが回転しており、またわずかに線画ちらついて見えます。 [エイリアシング](https://en.wikipedia.org/wiki/Aliasing) としてしられるこの問題に対して、取りうるアプローチは2つあります。
+
+## Anti-aliased lines
+
+最初は、Direct3Dで特定のライン描画に特有の特別なアンチエイリアシングモードを有効にすることです。
+
+**Game.h**内に、以下の変数を追加してください
+
+```cpp
+Microsoft::WRL::ComPtr<ID3D11RasterizerState> m_raster;
+```
+
+**Game.cpp CreateDevice**
+
+```cpp
+CD3D11_RASTERIZER_DESC rastDesc(D3D11_FILL_SOLID, D3D11_CULL_NONE, FALSE, D3D11_DEFAULT_DEPTH_BIAS,
+	D3D11_DEFAULT_DEPTH_BIAS_CLAMP, D3D11_DEFAULT_SLOPE_SCALED_DEPTH_BIAS, TRUE, FALSE, FALSE, TRUE);
+
+DX::ThrowIfFailed(m_d3dDevice->CreateRasterizerState(&rastDesc, m_raster.ReleaseAndGetAddressOf()));
+```
+
+> これは通常の`CullNone`と同じ raster stateを作成しています。しかし、 `AntialiasedLineEnable` がTRUEに、`MultisampleEnable` がFALSEになっています。
+
+**Game.cpp OnDeviceLost**
+
+```cpp
+m_raster.Reset();
+```
+
+**Game.cpp Render**
+```cpp
+//m_d3dContext->RSSetState(m_status->CullNone());
+m_d3dContext->RSSetState(m_raster.Get());
+```
+
+Build and Run をすると、ちらつきはまだありますが、細すぎて途切れるというようなことはなくなりました。
+
+## Multisampling
+
+もう少しよい改善法としては、[Multisampling anti-aliasing](https://en.wikipedia.org/wiki/Multisample_anti-aliasing) (MSAA) があります。これは、ビデオメモリーとピクセルフィルパフォーマンスを消費して、良いレンダリング結果を達成するものです。今回のケースでは、4x MSAA を使用し、レンダーターゲットとデブスバッファを4倍にします。MSAAはラインだけでなく全てのプリミティブに使用可能です。
+
+**Game.cpp CreateDevice**
+
+```cpp
+CD3D11_RASTERIZER_DESC rastDesc(D3D11_FILL_SOLID, D3D11_CULL_NONE, FALSE, D3D11_DEFAULT_DEPTH_BIAS,
+	D3D11_DEFAULT_DEPTH_BIAS_CLAMP, D3D11_DEFAULT_SLOPE_SCALED_DEPTH_BIAS, TRUE, FALSE, TRUE, FALSE);
+```
+
+> 通常の `CullNone` と同じですが `MultiSanmpleEnable` がTRUEになっています
+
+**Game.cpp CreateResources**  TODO のところではないので注意
+
+```cpp
+//swapChainDesc.SampleDesc.Count = 1;
+swapChainDesc.SampleDesc.Count = 4;
+```
+
+```cpp
+//CD3D11_TEXTURE2D_DESC depthStencilDesc(depthBufferFormat, backBufferWidth, backBufferHeight, 1, 1, D3D11_BIND_DEPTH_STENCIL);
+CD3D11_TEXTURE2D_DESC depthStencilDesc(depthBufferFormat, backBufferWidth, backBufferHeight, 1, 1, D3D11_BIND_DEPTH_STENCIL, D3D11_USAGE_DEFAULT, 0, 4, 0);
+```
+
+```cpp
+//CD3D11_DEPTH_STENCIL_VIEW_DESC depthStencilViewDesc(D3D11_DSV_DIMENSION_TEXTURE2D);
+CD3D11_DEPTH_STENCIL_VIEW_DESC depthStencilViewDesc(D3D11_DSV_DIMENSION_TEXTURE2DMS);
+```
+
+Build and Run すると、チラツキと線の細さがアンチエイリアスを使う前より改善しているのがわかります。
+
+
+> _Troubleshooting:_ もしエクセプションが発生した場合、ハードウェアが 4xMSAA に対応していない可能性があります。デバッグデバイスの出力から確かめてみてください。Direct3D Feature Level10.1 かそれ以降のデバイスは全て4xMSAAをほとんどのレンダーターゲットでサポートしています。しかし、いくつかの10.0と9.x feature level はサポートしていません。もしこの現象が発生したら、サンプル数を4から2にしてみてください。もしFeature Level 11.0 かそれ以降のデバイスを使用している場合は、4か8を使用してみてください。かならず `DXGI_SWAP_CHAIN_DESC1`, `DXGI_SWAP_CHAIN_DESC`, `depthStencilDesc` を変更してください。[CheckMultisampleQualityLevels](https://msdn.microsoft.com/en-us/library/windows/desktop/ff476499.aspx)も参考にしてください。
+
+## Technical Note
+
+MSAA DXGI swap chain を作成する機能は、以前の"bit-blt"形式での表現モードでのみサポートされています。具体的には、`DXGI_SWAP_EFFECT_DISCARD` または `DXGI_SWAP_EFFECT_SEQUENTIAL`です。Universal Windows Platform(UWP) apps で要求される、新しい"flip"形式の表現モードである `DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL` または　`DXGI_SWAP_EFFECT_FLIP_DISCARD` はMSAA swap chain の作成をサポートしません。  
+代わりに、自作のMSAAレンダーターゲットを作成し、明示的にMSAAからsingle-samplingへ、`ResolveSubresource`を経由し描画するDXGIバックバッファまで解決します。  
+[Multisampling in Universal Windows Platform (UWP) apps](https://msdn.microsoft.com/en-us/windows/uwp/gaming/multisampling--multi-sample-anti-aliasing--in-windows-store-apps) を参考にしてください。また、[SimpleMSAA](https://github.com/Microsoft/Xbox-ATG-Samples/tree/master/UWPSamples/IntroGraphics/SimpleMSAA_UWP) のサンプルを参考にしてください。
+
+# More to explore
+
+* PrimitiveBatchは、visualizing bounding volumes 、collision dataなどの可視化などのデバッグ表示を描画するのに適しています。詳しくは、[DebugDraw](https://github.com/Microsoft/DirectXTK/wiki/DebugDraw)を参考にしてください
+
 [[Next:No.08 3D shapes|No.08 3D shapes]]  
 [[Prev:No.06 Drawing text|No.06 Drawing text]]  
