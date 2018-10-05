@@ -216,7 +216,8 @@ for (size_t i = 0; i <= divisions; ++i) {
 m_batch->End();
 ```
 
-Build & run するとグリッドが表示されます
+Build & run するとグリッドが表示されます  
+![Build06](images/No7/2.png)
 
 
 # Anti-aliasing
@@ -262,7 +263,8 @@ m_raster.Reset();
 m_d3dContext->RSSetState(m_raster.Get());
 ```
 
-Build and Run をすると、ちらつきはまだありますが、細すぎて途切れるというようなことはなくなりました。
+Build and Run をすると、ちらつきはまだありますが、細すぎて途切れるというようなことはなくなりました。  
+![Build06](images/No7/3.png)
 
 ## Multisampling
 
@@ -294,7 +296,8 @@ CD3D11_TEXTURE2D_DESC depthStencilDesc(depthBufferFormat, backBufferWidth, backB
 CD3D11_DEPTH_STENCIL_VIEW_DESC depthStencilViewDesc(D3D11_DSV_DIMENSION_TEXTURE2DMS);
 ```
 
-Build and Run すると、チラツキと線の細さがアンチエイリアスを使う前より改善しているのがわかります。
+Build and Run すると、チラツキと線の細さがアンチエイリアスを使う前より改善しているのがわかります。  
+![Build06](images/No7/4.png)
 
 
 > _Troubleshooting:_ もしエクセプションが発生した場合、ハードウェアが 4xMSAA に対応していない可能性があります。デバッグデバイスの出力から確かめてみてください。Direct3D Feature Level10.1 かそれ以降のデバイスは全て4xMSAAをほとんどのレンダーターゲットでサポートしています。しかし、いくつかの10.0と9.x feature level はサポートしていません。もしこの現象が発生したら、サンプル数を4から2にしてみてください。もしFeature Level 11.0 かそれ以降のデバイスを使用している場合は、4か8を使用してみてください。かならず `DXGI_SWAP_CHAIN_DESC1`, `DXGI_SWAP_CHAIN_DESC`, `depthStencilDesc` を変更してください。[CheckMultisampleQualityLevels](https://msdn.microsoft.com/en-us/library/windows/desktop/ff476499.aspx)も参考にしてください。
