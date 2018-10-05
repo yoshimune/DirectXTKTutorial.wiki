@@ -1,7 +1,7 @@
 this page refers to [DirectXTK/Simple rendering](https://github.com/Microsoft/DirectXTK/wiki/3D-shapes)
 
-[[Next:No.09 Rendering a model]]  
-[[Prev:No.07 Simple rendering]]  
+[[Next:No.09 Rendering a model|No.09 Rendering a model]]  
+[[Prev:No.07 Simple rendering|No.07 Simple rendering]]  
 
 ---
 
@@ -172,5 +172,5 @@ Build and Run
 ![04](images/No8/4.png)
 
 
-[[Next:No.09.Rendering a model]]  
-[[Prev:No.07 Simple rendering]]  
+[[Next:No.09 Rendering a model|No.09 Rendering a model]]  
+[[Prev:No.07 Simple rendering|No.07 Simple rendering]]  
