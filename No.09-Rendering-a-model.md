@@ -1,6 +1,6 @@
 this page refers to [DirectXTK/Rendering a model](https://github.com/Microsoft/DirectXTK/wiki/Rendering-a-model)
 
-[[Next:10.Using skinned models|10.Using skinned models]]  
+[[Next:No.10 Using skinned models|No.10 Using skinned models]]  
 [[Prev:No.08 3D shapes|No.08 3D shapes]]  
 
 
@@ -128,6 +128,6 @@ Build and Run
 
 
 
-[[Next:10.Using skinned models|10.Using skinned models]]  
+[[Next:No.10 Using skinned models|No.10 Using skinned models]]  
 [[Prev:No.08 3D shapes|No.08 3D shapes]]  
 
