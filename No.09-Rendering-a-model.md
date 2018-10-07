@@ -73,7 +73,10 @@ Build and Run
 
 # Updating effects settings in a model
 
-Modelクラスは自動でロード済みマテリアルのためのエフェクトを作成します。マテリアルにはデフォルトでライティングパラメータをセットされています。
+Modelクラスは自動でロード済みマテリアルのためのエフェクトを作成します。マテリアルにはデフォルトでライティングパラメータをセットされています。変更するには**Model::UpdateEffects**関数を使います。エフェクトシステムを柔軟に使うので、最初に[C++ Run-Time Type Information](https://msdn.microsoft.com/en-us/library/b2ay8610.aspx) (RTTI) を有効にします。実行時にサポートされている様々ななインターフェイスを安全に検出するためです。  
+
+1. **プロジェクト/プロパティ**を開く
+2. 
 
 
 [[Next:10.Using skinned models|10.Using skinned models]]  
