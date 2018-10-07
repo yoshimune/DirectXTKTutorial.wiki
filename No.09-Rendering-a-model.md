@@ -124,7 +124,7 @@ Build and Run
 ![04](images/No9/4.png)
 
 `DGSLEffect`はフォグをサポートしていないため、フォグが見えなくなります。  
-フォグが見えないのは、"cup.cmo"に利用されているビルトインのDGSLシェーダーがランバートとフォンをのみを実装し、フォグの実装をしていないためです。`DGSLEffectFactory`では`Model`と [IEffect](https://github.com/Microsoft/DirectXTK/wiki/IEffect) インターフェースをDGSLシェーダーをより複雑にカスタムすることがサポートされています。[visual editor to build pixel shaders](http://msdn.microsoft.com/en-us/library/hh873117.aspx)を参考に指定ください。
+フォグが見えないのは、"cup.cmo"に利用されているビルトインのDGSLシェーダーがランバートとフォンをのみを実装し、フォグの実装をしていないためです。`DGSLEffectFactory`では`Model`と [IEffect](https://github.com/Microsoft/DirectXTK/wiki/IEffect) インターフェースをDGSLシェーダーをより複雑にカスタムすることがサポートされています。[visual editor to build pixel shaders](http://msdn.microsoft.com/en-us/library/hh873117.aspx)を参考にしてください。
 
 
 
