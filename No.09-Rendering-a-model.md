@@ -76,7 +76,56 @@ Build and Run
 Modelクラスは自動でロード済みマテリアルのためのエフェクトを作成します。マテリアルにはデフォルトでライティングパラメータをセットされています。変更するには**Model::UpdateEffects**関数を使います。エフェクトシステムを柔軟に使うので、最初に[C++ Run-Time Type Information](https://msdn.microsoft.com/en-us/library/b2ay8610.aspx) (RTTI) を有効にします。実行時にサポートされている様々ななインターフェイスを安全に検出するためです。  
 
 1. **プロジェクト/プロパティ**を開く
-2. 
+2. **構成プロパティ/`C/C++`/言語**を洗濯
+3. **ランタイム型情報を有効にする** をオンにする
+
+![02](images/No9/2.png)
+
+**Game.cpp CreateDevice**
+```cpp
+m_model->UpdateEffects([](IEffect* effect)
+	{
+		auto lights = dynamic_cast<IEffectLights*>(effect);
+		if (lights)
+		{
+			lights->SetLightingEnabled(true);
+			lights->SetPerPixelLighting(true);
+			lights->SetLightEnabled(0, true);
+			lights->SetLightDiffuseColor(0, Colors::Gold);
+			lights->SetLightEnabled(1, false);
+			lights->SetLightEnabled(2, false);
+		}
+
+		auto fog = dynamic_cast<IEffectFog*>(effect);
+		if (fog)
+		{
+			fog->SetFogEnabled(true);
+			fog->SetFogColor(Colors::CornflowerBlue);
+			fog->SetFogStart(3.f);
+			fog->SetFogEnd(4.f);
+		}
+	});
+```
+
+Build and Run
+![03](images/No9/3.png)
+
+# Using DGSL shaders for the model
+
+このレッスンでは、[BasicEffect](https://github.com/Microsoft/DirectXTK/wiki/BasicEffect)、[DualTextureEffect](https://github.com/Microsoft/DirectXTK/wiki/DualTextureEffect)、[SkinnedEffect](https://github.com/Microsoft/DirectXTK/wiki/SkinnedEffect)を作成する[EffectFactory](https://github.com/Microsoft/DirectXTK/wiki/EffectFactory)を利用しました。CMOsとVisualStudio3Dパイプラインでは、代わりに[DGSLEffect](https://github.com/Microsoft/DirectXTK/wiki/DGSLEffect)を利用できます。
+
+**Game.cpp CreateDevice**
+```cpp
+//m_fxFactory = std::make_unique<EffectFactory>(m_d3dDevice.Get());
+m_fxFactory = std::make_unique<DGSLEffectFactory>(m_d3dDevice.Get());
+```
+
+Build and Run
+![04](images/No9/4.png)
+
+`DGSLEffect`はフォグをサポートしていないため、フォグが見えなくなります。  
+フォグが見えないのは、"cup.cmo"に利用されているビルトインのDGSLシェーダーがランバートとフォンをのみを実装し、フォグの実装をしていないためです。`DGSLEffectFactory`では`Model`と [IEffect](https://github.com/Microsoft/DirectXTK/wiki/IEffect) インターフェースをDGSLシェーダーをより複雑にカスタムすることがサポートされています。[visual editor to build pixel shaders](http://msdn.microsoft.com/en-us/library/hh873117.aspx)を参考に指定ください。
+
 
 
 [[Next:10.Using skinned models|10.Using skinned models]]  
