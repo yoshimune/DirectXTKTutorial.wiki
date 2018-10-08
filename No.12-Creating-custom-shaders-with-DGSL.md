@@ -184,6 +184,14 @@ m_effect->SetWorld(m_world);
 Build and Run  
 ![03](images/No12/3.png)
 
+## Technical notes
+`GeometricPrimitive`は使用できません。DGSLレンダリングパイプラインは、頂点ごとのtangent情報を必要とするためです。したがって、このレッスンではカスタムvertex buffer/index buffer をロードしました。`VertexPositionNormalTangentColorTexture` というvertex構造体は、tangent情報を含んでいます。この頂点情報は常に`CMO`モデルと一緒に含まれます。
+
+ここでのDGSLの例では必要ありませんが、このレッスンでは別のDGSL変数を設定する方法を示しました。**Update**と**CreateResources**で時間とビューポートを設定しています。
+
+# Limitations
+
+DGSLツールを使う上での主な制限は、作成されるシェーダーがShaderModel 4.0 PixelShaderとなることです。これはDirect3D feature level 10.0以上の環境が必要です。このレッスンでは9.x以下のレベルは排除しました。
 
 
 [[Next:No.13 Writing custom shaders|No.13 Writing custom shaders]]  
