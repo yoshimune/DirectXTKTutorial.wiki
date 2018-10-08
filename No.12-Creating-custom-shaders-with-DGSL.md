@@ -77,53 +77,70 @@ static const D3D_FEATURE_LEVEL featureLevels[] =
 ```cpp
 m_states = std::make_unique<CommonStates>(m_d3dDevice.Get());
 
-	// Create DGSL Effect
-	auto blob = DX::ReadData(L"MyDGSLShader.cso");
-	DX::ThrowIfFailed(m_d3dDevice->CreatePixelShader(&blob.front(), blob.size(), nullptr, m_pixelShader.ReleaseAndGetAddressOf()));
+// Create DGSL Effect
+auto blob = DX::ReadData(L"MyDGSLShader.cso");
+DX::ThrowIfFailed(m_d3dDevice->CreatePixelShader(&blob.front(), blob.size(), nullptr, m_pixelShader.ReleaseAndGetAddressOf()));
 
-	m_effect = std::make_unique<DGSLEffect>(m_d3dDevice.Get(), m_pixelShader.Get());
-	m_effect->SetTextureEnabled(true);
-	m_effect->SetVertexColorEnabled(true);
+m_effect = std::make_unique<DGSLEffect>(m_d3dDevice.Get(), m_pixelShader.Get());
+m_effect->SetTextureEnabled(true);
+m_effect->SetVertexColorEnabled(true);
 
-	DX::ThrowIfFailed(CreateDDSTextureFromFile(m_d3dDevice.Get(), L"billard15.dds", nullptr, m_texture.ReleaseAndGetAddressOf()));
+DX::ThrowIfFailed(CreateDDSTextureFromFile(m_d3dDevice.Get(), L"billard15.dds", nullptr, m_texture.ReleaseAndGetAddressOf()));
 
-	m_effect->SetTexture(m_texture);
+m_effect->SetTexture(m_texture.Get());
 
-	DX::ThrowIfFailed(CreateDDSTextureFromFile(m_d3dDevice.Get(), L"envmap.dds", nullptr, m_texture2.ReleaseAndGetAddressOf()));
+DX::ThrowIfFailed(CreateDDSTextureFromFile(m_d3dDevice.Get(), L"envmap.dds", nullptr, m_texture2.ReleaseAndGetAddressOf()));
 
-	m_effect->SetTexture(1, m_texture2.Get());
-	m_effect->EnableDefaultLighting();
+m_effect->SetTexture(1, m_texture2.Get());
+m_effect->EnableDefaultLighting();
 
-	void const* shaderByteCode;
-	size_t byteCodeLength;
+void const* shaderByteCode;
+size_t byteCodeLength;
 
-	m_effect->GetVertexShaderBytecode(&shaderByteCode, &byteCodeLength);
+m_effect->GetVertexShaderBytecode(&shaderByteCode, &byteCodeLength);
 
-	DX::ThrowIfFailed(m_d3dDevice->CreateInputLayout(
-		VertexPositionNormalTangentColorTexture::InputElements,
-		VertexPositionNormalTangentColorTexture::InputElementCount,
-		shaderByteCode, 
-		byteCodeLength, 
-		m_inputLayout.ReleaseAndGetAddressOf()));
+DX::ThrowIfFailed(m_d3dDevice->CreateInputLayout(
+	VertexPositionNormalTangentColorTexture::InputElements,
+	VertexPositionNormalTangentColorTexture::InputElementCount,
+	shaderByteCode, 
+	byteCodeLength, 
+	m_inputLayout.ReleaseAndGetAddressOf()));
 
-	// Create sphere geometory with DGSL vertex data
-	{
-		D3D11_BUFFER_DESC desc = {};
-		desc.ByteWidth = sizeof(g_sphereIB);
-		desc.Usage = D3D11_USAGE_DEFAULT;
-		desc.BindFlags = D3D11_BIND_INDEX_BUFFER;
+// Create sphere geometory with DGSL vertex data
+{
+	D3D11_BUFFER_DESC desc = {};
+	desc.ByteWidth = sizeof(g_sphereVB);
+	desc.Usage = D3D11_USAGE_DEFAULT;
+	desc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
 
-		D3D11_SUBRESOURCE_DATA initData = {};
-		initData.pSysMem = g_sphereIB;
+	D3D11_SUBRESOURCE_DATA initData = {};
+	initData.pSysMem = g_sphereVB;
 
-		DX::ThrowIfFailed(m_d3dDevice->CreateBuffer(&desc, &initData, m_shapeIB.ReleaseAndGetAddressOf()));
-	}
+	DX::ThrowIfFailed(m_d3dDevice->CreateBuffer(&desc, &initData, m_shapeVB.ReleaseAndGetAddressOf()));
+}
 
-	m_world = Matrix::Identity;
+{
+	D3D11_BUFFER_DESC desc = {};
+	desc.ByteWidth = sizeof(g_sphereIB);
+	desc.Usage = D3D11_USAGE_DEFAULT;
+	desc.BindFlags = D3D11_BIND_INDEX_BUFFER;
+
+	D3D11_SUBRESOURCE_DATA initData = {};
+	initData.pSysMem = g_sphereIB;
+
+	DX::ThrowIfFailed(m_d3dDevice->CreateBuffer(&desc, &initData, m_shapeIB.ReleaseAndGetAddressOf()));
+}
+
+m_world = Matrix::Identity;
 ```
 
 **Game.cpp CreateResources**
 ```cpp
+m_view = Matrix::CreateLookAt(Vector3(2.f, 2.f, 2.f), Vector3::Zero, Vector3::UnitY);
+m_proj = Matrix::CreatePerspectiveFieldOfView(XM_PI / 4.f, float(backBufferWidth) / float(backBufferHeight), 0.1f, 10.f);
+m_effect->SetViewport(float(backBufferWidth), float(backBufferHeight));
+m_effect->SetView(m_view);
+m_effect->SetProjection(m_proj);
 ```
 
 **Game.cpp OnDeviceLost**
@@ -158,8 +175,15 @@ m_d3dContext->DrawIndexed(_countof(g_sphereIB), 0, 0);
 
 **Game.cpp Update**
 ```cpp
-
+float time = float(timer.GetTotalSeconds());
+m_effect->SetTime(time);
+m_world = Matrix::CreateRotationZ(cosf(time) * 2.f);
+m_effect->SetWorld(m_world);
 ```
+
+Build and Run  
+![03](images/No12/3.png)
+
 
 
 [[Next:No.13 Writing custom shaders|No.13 Writing custom shaders]]  
