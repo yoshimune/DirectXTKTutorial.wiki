@@ -5,7 +5,7 @@ this page refers to [DirectXTK/Writing custom shaders](https://github.com/Micros
 
 # Creating custom shaders with HLSL
 
-一般的なアプローチは、自分でHLSLシェーダーを書いてコンパイルすることです。このレッスンでは、[SpriteBatch](https://github.com/Microsoft/DirectXTK/wiki/SpriteBatch)に依存する自作のピクセルシェーダーを書きます。
+一般的なアプローチは、自分でHLSLシェーダーを書いてコンパイルすることです。このレッスンでは、自作のピクセルシェーダーと、[SpriteBatch](https://github.com/Microsoft/DirectXTK/wiki/SpriteBatch)に依存するバーテックスシェーダーを書きます。すべてのHLSLシェーダー（バーテックスシェーダー、ピクセルシェーダー、ジオメトリシェーダー、ハルシェーダー、ドメインシェーダー、コンピュートシェーダー）は同一の基本原理に即しています。
 
 # Setting up our test scene
 [sunset.jpg](https://github.com/Microsoft/DirectXTK/wiki/images/sunset.jpg) をプロジェクトに追加してください
@@ -253,12 +253,27 @@ m_blurParamsWidth.Reset();
 m_blurParamsHeight.Reset();
 ```
 
-なぜかビルドが通らない…
+#### トラブルシューティング
+
+以下のエラーが出てビルドが通らない場合
 ```
 重大度レベル	コード	説明	プロジェクト	ファイル	行	抑制状態
 エラー	X3530	invalid register specification, expected 'b' binding	DirectXTKTutorial	 GaussianBlur.hlsl	6	
 ```
 
+**GaussianBlur.hlsl** の内容を以下の用に修正してください
+
+修正前
+```hlsl
+cbuffer VS_BLUR_PARAMETERS : register(c0)
+```
+
+修正後
+```hlsl
+cbuffer VS_BLUR_PARAMETERS : register(b0)
+```
+
+参考：[シェーダー定数 (DirectX HLSL)](https://msdn.microsoft.com/ja-jp/library/ee418283(v=vs.85).aspx)
 
 [[Next:No.14 Using HDR rendering|No.13 Using HDR rendering]]  
 [[Prev:No.12 Creating custom shaders with DGSL|No.12 Creating custom shaders with DGSL]]
