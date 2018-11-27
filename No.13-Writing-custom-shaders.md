@@ -275,5 +275,108 @@ cbuffer VS_BLUR_PARAMETERS : register(b0)
 
 参考：[シェーダー定数 (DirectX HLSL)](https://msdn.microsoft.com/ja-jp/library/ee418283(v=vs.85).aspx)
 
+
+# Implementing a post processing effect
+
+**Game.h**内の `Game` クラスの `private` 変数として以下を追加してください。
+
+```cpp
+Microsoft::WRL::ComPtr<ID3D11Texture2D> m_backBuffer;
+
+Microsoft::WRL::ComPtr<ID3D11Texture2D> m_sceneTex;
+Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_sceneSRV;
+Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_sceneRT;
+
+Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_rt1SRV;
+Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_rt1RT;
+
+Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_rt2SRV;
+Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_rt2RT;
+
+RECT m_bloomRect;
+```
+
+`Game` クラスの `private` に以下のメソッドを追加してください
+
+```cpp
+void PostProcess();
+```
+
+**Game.cpp** 内の `CreateResources` を修正します。**CreateResources** でデプスステンシルターゲットを作成する直前に、ローカル変数 `backBuffer` を新しく作成したクラス変数 `m_backBuffer` に変更します。
+
+```cpp
+// Obtain the backbuffer for this window which will be the final 3D rendertarget.
+//ComPtr<ID3D11Texture2D> backBuffer;
+//DX::ThrowIfFailed(m_swapChain->GetBuffer(0, IID_PPV_ARGS(backBuffer.GetAddressOf())));
+DX::ThrowIfFailed(m_swapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), &m_backBuffer));
+
+// Create a view interface on the rendertarget to use on bind.
+//DX::ThrowIfFailed(m_d3dDevice->CreateRenderTargetView(backBuffer.Get(), nullptr, m_renderTargetView.ReleaseAndGetAddressOf()));
+DX::ThrowIfFailed(m_d3dDevice->CreateRenderTargetView(m_backBuffer.Get(), nullptr, m_renderTargetView.ReleaseAndGetAddressOf()));
+```
+
+**Game.cpp** の **CreateResources** に以下を追加します。
+
+```cpp
+// Full-size render target for scene
+CD3D11_TEXTURE2D_DESC sceneDesc(backBufferFormat, backBufferWidth, backBufferHeight, 1, 1, D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
+DX::ThrowIfFailed(m_d3dDevice->CreateTexture2D(&sceneDesc, nullptr, m_sceneTex.GetAddressOf()));
+DX::ThrowIfFailed(m_d3dDevice->CreateRenderTargetView(m_sceneTex.Get(), nullptr, m_sceneRT.ReleaseAndGetAddressOf()));
+DX::ThrowIfFailed(m_d3dDevice->CreateShaderResourceView(m_sceneTex.Get(), nullptr, m_sceneSRV.ReleaseAndGetAddressOf()));
+
+// Half-size blurring render targets
+CD3D11_TEXTURE2D_DESC rtDesc(backBufferFormat, backBufferWidth / 2, backBufferHeight / 2, 1, 1, D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
+ComPtr<ID3D11Texture2D> rtTexture1;
+DX::ThrowIfFailed(m_d3dDevice->CreateTexture2D(&rtDesc, nullptr, rtTexture1.GetAddressOf()));
+DX::ThrowIfFailed(m_d3dDevice->CreateRenderTargetView(rtTexture1.Get(), nullptr, m_rt1RT.GetAddressOf()));
+DX::ThrowIfFailed(m_d3dDevice->CreateShaderResourceView(rtTexture1.Get(), nullptr, m_rt1SRV.ReleaseAndGetAddressOf()));
+
+ComPtr<ID3D11Texture2D> rtTexture2;
+DX::ThrowIfFailed(m_d3dDevice->CreateTexture2D(&rtDesc, nullptr, rtTexture2.GetAddressOf()));
+DX::ThrowIfFailed(m_d3dDevice->CreateRenderTargetView(rtTexture2.Get(), nullptr, m_rt2RT.ReleaseAndGetAddressOf()));
+DX::ThrowIfFailed(m_d3dDevice->CreateShaderResourceView(rtTexture2.Get(), nullptr, m_rt2SRV.ReleaseAndGetAddressOf()));
+
+m_bloomRect.left = 0;
+m_bloomRect.top = 0;
+m_bloomRect.right = backBufferWidth / 2;
+m_bloomRect.bottom = backBufferHeight / 2;
+```
+
+**Game.cpp**内の `OnDeviceLost` に以下を追加します。
+
+```cpp
+m_sceneTex.Reset();
+m_sceneSRV.Reset();
+m_sceneRT.Reset();
+m_rt1SRV.Reset();
+m_rt1RT.Reset();
+m_rt2SRV.Reset();
+m_rt2RT.Reset();
+m_backBuffer.Reset();
+```
+
+**Game.cpp** 内の `Render` に以下を追加します。 `Present` の直前に追加してください。
+
+```cpp
+PostProcess();
+```
+
+**Game.cpp** 内の `Clear` メソッドを修正します。 `m_renderTargetView` の代わりに `m_sceneRT` を使用してください。
+
+```cpp
+//m_d3dContext->ClearDepthStencilView(m_depthStencilView.Get(), D3D11_CLEAR_DEPTH, 1.0f, 0);
+m_d3dContext->ClearDepthStencilView(m_depthStencilView.Get(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1.0f, 0);
+
+//m_d3dContext->OMSetRenderTargets(1, m_renderTargetView.GetAddressOf(), m_depthStencilView.Get());
+m_d3dContext->OMSetRenderTargets(1, m_sceneRT.GetAddressOf(), m_depthStencilView.Get());
+```
+
+**Game.cpp**内に新しいメソッド `PostProcess` を追加します。
+
+```cpp
+
+```
+
+
 [[Next:No.14 Using HDR rendering|No.13 Using HDR rendering]]  
 [[Prev:No.12 Creating custom shaders with DGSL|No.12 Creating custom shaders with DGSL]]
