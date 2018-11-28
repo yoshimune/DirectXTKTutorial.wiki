@@ -374,8 +374,141 @@ m_d3dContext->OMSetRenderTargets(1, m_sceneRT.GetAddressOf(), m_depthStencilView
 **Game.cpp**内に新しいメソッド `PostProcess` を追加します。
 
 ```cpp
+void Game::PostProcess() {
+	ID3D11ShaderResourceView* null[] = {nullptr, nullptr};
+
+	if (g_Bloom == None)
+	{
+		// Pass-through test
+		m_d3dContext->CopyResource(m_backBuffer.Get(), m_sceneTex.Get());
+	}
+	else
+	{
+		//scene -> RT1 (downsample)
+		m_d3dContext->OMSetRenderTargets(1, m_rt1RT.GetAddressOf(), nullptr);
+		m_spriteBatch->Begin(SpriteSortMode_Immediate, nullptr, nullptr, nullptr, nullptr, 
+			[=]() {
+				m_d3dContext->PSSetConstantBuffers(0, 1, m_bloomParams.GetAddressOf());
+				m_d3dContext->PSSetShader(m_bloomExtractPS.Get(), nullptr, 0);
+		});
+		m_spriteBatch->Draw(m_sceneSRV.Get(), m_bloomRect);
+		m_spriteBatch->End();
+
+		//RT1 -> RT2 (blur horizontal)
+		m_d3dContext->OMSetRenderTargets(1, m_rt2RT.GetAddressOf(), nullptr);
+		m_spriteBatch->Begin(SpriteSortMode_Immediate, nullptr, nullptr, nullptr, nullptr,
+			[=]() {
+			m_d3dContext->PSSetShader(m_gaussianBlurPS.Get(), nullptr, 0);
+			m_d3dContext->PSSetConstantBuffers(0, 1, m_blurParamsWidth.GetAddressOf());
+		});
+		m_spriteBatch->Draw(m_rt1SRV.Get(), m_bloomRect);
+		m_spriteBatch->End();
+
+		m_d3dContext->PSSetShaderResources(0, 2, null);
+
+		// RT2 -> RT1 (blur vertical)
+		m_d3dContext->OMSetRenderTargets(1, m_rt1RT.GetAddressOf(), nullptr);
+		m_spriteBatch->Begin(SpriteSortMode_Immediate, nullptr, nullptr, nullptr, nullptr, 
+			[=]() {
+			m_d3dContext->PSSetShader(m_gaussianBlurPS.Get(), nullptr, 0);
+			m_d3dContext->PSSetConstantBuffers(0, 1, m_blurParamsHeight.GetAddressOf());
+		});
+		m_spriteBatch->Draw(m_rt2SRV.Get(), m_bloomRect);
+		m_spriteBatch->End();
+
+		// RT1 + scene
+		m_d3dContext->OMSetRenderTargets(1, m_renderTargetView.GetAddressOf(), nullptr);
+		m_spriteBatch->Begin(SpriteSortMode_Immediate, nullptr, nullptr, nullptr, nullptr,
+			[=]() {
+			m_d3dContext->PSSetShader(m_bloomCombinePS.Get(), nullptr, 0);
+			m_d3dContext->PSSetShaderResources(1, 1, m_sceneSRV.GetAddressOf());
+			m_d3dContext->PSSetConstantBuffers(0, 1, m_bloomParams.GetAddressOf());
+		});
+
+		m_spriteBatch->Draw(m_rt1SRV.Get(), m_fullscreenRect);
+		m_spriteBatch->End();
+	}
+
+	m_d3dContext->PSSetShaderResources(0, 2, null);
+}
+```
+
+Build and Run するとブルーム効果が確認できます。
+
+**Game.cpp** の `g_Bloom` を `Default` から `Saturated` に変更すると異なる効果を確認できます。
 
 ```
+BloomPresets g_Bloom = Saturated;
+```
+
+## Technical notes
+
+最初に、オリジナルシーンは隠しレンダーターゲット `m_sceneTex` を標準としてレンダリングされます。ここでの変更は `Clear`メソッド でバックバッファレンダーターゲットビューである `m_renderTargetView` ではなく `m_sceneRT` を使用したことです。
+
+ポストプロセス最初の工程はオリジナルシーンのテクスチャを「フルスクリーンの長方形」からハーフサイズのレンダーターゲット `m_rt1RT` に自作シェーダー「BloomExtract.hlsl」を使ってレンダリングすることです。
+
+```hlsl
+float4 main(float4 color : COLOR0, float2 texCoord : TEXCOORD0) : SV_Target0
+{
+    float4 c = Texture.Sample(TextureSampler, texCoord);
+    return saturate((c - BloomThreshold) / (1 - BloomThreshold));
+}
+```
+
+抜粋されサイズダウンした結果を取得し、次に「GaussianBlur.hlsl」を使ってブラーを水平方向にかけます。（`m_rt1SRV` → `m_rt2RT`）
+
+```hlsl
+float4 main(float4 color : COLOR0, float2 texCoord : TEXCOORD0) : SV_Target0
+{
+    float4 c = 0;
+
+    // Combine a number of weighted image filter taps.
+    for (int i = 0; i < SAMPLE_COUNT; i++)
+    {
+        c += Texture.Sample(TextureSampler, texCoord + SampleOffsets[i]) * SampleWeights[i];
+    }
+
+    return c;
+}
+```
+
+`m_rt2SRV`の結果を取得し。次に同じシェーダーを使ってブラーを垂直方向にかけます。レンダリングターゲットは `m_rt2SRV` から `m_rt1RT` に戻ります。
+
+最後に `m_rt1SRV` 内の両者の結果を取得し、オリジナルシーンテクスチャ `m_sceneSRV` と組み合わせます。「BloomCombine.hlsl」を使います。最終的なイメージは `m_renderTargetView` に描き込まれます。
+
+```hlsl
+// Helper for modifying the saturation of a color.
+float4 AdjustSaturation(float4 color, float saturation)
+{
+    // The constants 0.3, 0.59, and 0.11 are chosen because the
+    // human eye is more sensitive to green light, and less to blue.
+    float grey = dot(color.rgb, float3(0.3, 0.59, 0.11));
+
+    return lerp(grey, color, saturation);
+}
+
+float4 main(float4 color : COLOR0, float2 texCoord : TEXCOORD0) : SV_Target0
+{
+    float4 base = BaseTexture.Sample(TextureSampler, texCoord);
+    float4 bloom = BloomTexture.Sample(TextureSampler, texCoord);
+
+    // Adjust color saturation and intensity.
+    bloom = AdjustSaturation(bloom, BloomSaturation) * BloomIntensity;
+    base = AdjustSaturation(base, BaseSaturation) * BaseIntensity;
+
+    // Darken down the base image in areas where there is a lot of bloom,
+    // to prevent things looking excessively burned-out.
+    base *= (1 - saturate(bloom));
+
+    // Combine the two images.
+    return base + bloom;
+}
+```
+
+ハーフサイズのレンダーターゲットをブラーに使うのは、1/4サイズのメモリで済むからです。また、ブラーをかけるイメージはフル解像度である必要はありません。別のポストプロセスエフェクトではもっと忠実な一時バッファが必要になるかもしれません。
+
+最後に、ブラーバッファより大きなレンダーターゲットを使うため、 レンダーターゲット変更のための　`RSSetViewports`を使う必要がないことに注意してください。もし中間レンダーターゲットがバックバッファより大きい場合、サイズ変更時は `OMSetRenderTargets` を読んだ後に `RSSetViewports` を呼び出す必要があります。
+
 
 
 [[Next:No.14 Using HDR rendering|No.13 Using HDR rendering]]  
