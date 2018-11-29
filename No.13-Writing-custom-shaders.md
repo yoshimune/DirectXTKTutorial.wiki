@@ -89,7 +89,7 @@ Build and Run
 
 ![02](images/No13/2.png)
 
-**pch.h** 
+**pch.h**
 ```cpp
 #include "ReadData.h"
 ```
@@ -150,7 +150,7 @@ namespace
 
 				// To get the maximum amount of blurring from a limited number of pixel shader samples,
 				// we take advantage of the bilinear filtering hardware inside the texture fetch uint.
-				// If we position our texture coordinates exactly halfway between two texels, 
+				// If we position our texture coordinates exactly halfway between two texels,
 				// the filtering uint will average them for us, giving two samples for the price of one.
 				// This allows us to step in uints of two texels per sample, rather than just one at a time.
 				// The 1.5 offset kicks things off by positioning us nicely in between two texels.
@@ -258,7 +258,7 @@ m_blurParamsHeight.Reset();
 以下のエラーが出てビルドが通らない場合
 ```
 重大度レベル	コード	説明	プロジェクト	ファイル	行	抑制状態
-エラー	X3530	invalid register specification, expected 'b' binding	DirectXTKTutorial	 GaussianBlur.hlsl	6	
+エラー	X3530	invalid register specification, expected 'b' binding	DirectXTKTutorial	 GaussianBlur.hlsl	6
 ```
 
 **GaussianBlur.hlsl** の内容を以下の用に修正してください
@@ -386,7 +386,7 @@ void Game::PostProcess() {
 	{
 		//scene -> RT1 (downsample)
 		m_d3dContext->OMSetRenderTargets(1, m_rt1RT.GetAddressOf(), nullptr);
-		m_spriteBatch->Begin(SpriteSortMode_Immediate, nullptr, nullptr, nullptr, nullptr, 
+		m_spriteBatch->Begin(SpriteSortMode_Immediate, nullptr, nullptr, nullptr, nullptr,
 			[=]() {
 				m_d3dContext->PSSetConstantBuffers(0, 1, m_bloomParams.GetAddressOf());
 				m_d3dContext->PSSetShader(m_bloomExtractPS.Get(), nullptr, 0);
@@ -408,7 +408,7 @@ void Game::PostProcess() {
 
 		// RT2 -> RT1 (blur vertical)
 		m_d3dContext->OMSetRenderTargets(1, m_rt1RT.GetAddressOf(), nullptr);
-		m_spriteBatch->Begin(SpriteSortMode_Immediate, nullptr, nullptr, nullptr, nullptr, 
+		m_spriteBatch->Begin(SpriteSortMode_Immediate, nullptr, nullptr, nullptr, nullptr,
 			[=]() {
 			m_d3dContext->PSSetShader(m_gaussianBlurPS.Get(), nullptr, 0);
 			m_d3dContext->PSSetConstantBuffers(0, 1, m_blurParamsHeight.GetAddressOf());
@@ -515,7 +515,15 @@ float4 main(float4 color : COLOR0, float2 texCoord : TEXCOORD0) : SV_Target0
 
 ### CreateDevice でやっていること
 
-1. 
+1. ".cso"（シェーダーコンパイルファイル）をロード
+	1. "BloomExtract.cso"
+	2. "BloomCombine.cso"
+	3. "GaussianBlur.cso"
+2. `m_bloomParams` にコンスタントバッファデータをバインド
+3. `m_blurParamsWidth` にコンスタントバッファデータをバインド
+4. `m_blurParamsHeight` にコンスタントバッファデータをバインド
+
+### CreateResources でやっていること
 
 [[Next:No.14 Using HDR rendering|No.13 Using HDR rendering]]  
 [[Prev:No.12 Creating custom shaders with DGSL|No.12 Creating custom shaders with DGSL]]
