@@ -509,7 +509,13 @@ float4 main(float4 color : COLOR0, float2 texCoord : TEXCOORD0) : SV_Target0
 
 最後に、ブラーバッファより大きなレンダーターゲットを使うため、 レンダーターゲット変更のための　`RSSetViewports`を使う必要がないことに注意してください。もし中間レンダーターゲットがバックバッファより大きい場合、サイズ変更時は `OMSetRenderTargets` を読んだ後に `RSSetViewports` を呼び出す必要があります。
 
+-----
 
+# 実装補足メモ
+
+### CreateDevice でやっていること
+
+1. 
 
 [[Next:No.14 Using HDR rendering|No.13 Using HDR rendering]]  
 [[Prev:No.12 Creating custom shaders with DGSL|No.12 Creating custom shaders with DGSL]]
